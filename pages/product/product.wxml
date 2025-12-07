@@ -1,0 +1,195 @@
+<!--pages/product/product.wxml-->
+<!-- 商品详情页 -->
+<view class="product-container">
+    <!-- 商品图片轮播 -->
+    <swiper 
+        class="product-swiper" 
+        indicator-dots="{{productImages.length > 1}}" 
+        autoplay="{{productImages.length > 1}}" 
+        interval="3000" 
+        duration="500"
+        circular="{{productImages.length > 1}}"
+    >
+        <swiper-item wx:for="{{productImages}}" wx:key="index">
+            <image src="{{item}}" class="product-image" mode="aspectFit" bindtap="previewImage" data-index="{{index}}" 
+            data-imgindex="{{index}}"></image>
+        </swiper-item>
+    </swiper>
+    
+    <!-- 商品基本信息 -->
+    <view class="product-info">
+        <view class="price-section">
+            <text class="price">¥{{productInfo.os_price}}</text>
+            <view class="sales-info">已售{{productInfo.os_saleAmount}}件（总{{productInfo.os_totalAmount}}件）</view>
+        </view>
+        
+        <view class="countdown-section">
+            <view class="countdown-text">下单倒计时</view>
+            <view><text class="countdown-time">{{countdownTime}}</text> <text class="countdown-2">{{countdown2}}</text></view>
+        </view>
+    </view>
+    
+    <!-- 商品标题和规格 -->
+    <view class="product-title">
+        <text class="title">{{productInfo.os_showTitle}}</text>
+        
+        <view class="share-btn" bindtap="onShareButtonTap">
+            <image src="/images/share.png" class="share-icon" mode="widthFix"></image>
+        </view>      
+    </view>
+    
+    <!-- 商家信息 -->
+    <view class="supplier-info">
+        <text class="shop-name">店铺：{{productInfo.supp_webShopName}}</text>
+        <text class="bad-rate">差评率：{{productInfo.supp_badRate}}%</text>
+    </view>
+    
+    <!-- 团购提示 -->
+    <view class="group-tips">
+        <view class="group-tips-title"> 本商品已成功拼团 {{productInfo.os_thisGroupSaled}} 件</view>
+        <text>按商家约定，拼团数量达到{{productInfo.os_toSendAmount}}件发货，否则商家可取消订单。订单被取消时，您的付费会原路退还。</text>
+    </view>
+    
+    <!-- 商品详情 -->
+    <view class="product-detail">
+        <view class="detail-header">
+            <text class="detail-title">商品详情</text>
+        </view>
+        
+        <!-- 商品属性表格 -->
+        <view class="attribute-table">
+            <view class="table-row">
+                <text class="table-label">生产日期</text>
+                <text class="table-value">{{productInfo.os_mamuDay}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">规格</text>
+                <text class="table-value">{{productInfo.os_standard}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">保质期</text>
+                <text class="table-value">{{productInfo.cat_baoZhiQi}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">储存方式</text>
+                <text class="table-value">{{productInfo.cat_storage}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">包装方式</text>
+                <text class="table-value">{{productInfo.os_package}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">产地</text>
+                <text class="table-value">{{productInfo.cat_originPlace}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">发货地</text>
+                <text class="table-value">{{productInfo.cat_departureSite}}</text>
+            </view>
+            <view class="table-row">
+                <text class="table-label">预计到货</text>
+                <text class="table-value">{{productInfo.os_arriveTime}}</text>
+            </view>
+        </view>
+    </view>
+    
+    <!-- 商品详情图片 -->
+    <view class="detail-images">
+        <block wx:for="{{detailImages}}" wx:key="index">
+            <image src="{{item}}" class="detail-image" mode="widthFix" bindtap="previewImage" data-index="{{index + productImages.length}}"></image>
+        </block>
+    </view>
+    
+    <!-- 平台介绍 -->
+    <view class="platform-intro">
+        <view class="intro-title">
+            <text>全城团 | 团购指南</text>
+        </view>
+        <view class="intro-content">
+            <text class="intro-text">全城团以县区级城市为拼团单位，全城一起团购同一种商品。</text>
+            <text class="intro-text">商家在发布商品时，会指定面向哪个城市发起拼团，以及最低发货数量。</text>
+            <text class="intro-text">团购数量达到最低发货数量，商家发货；达不到最低发货数量，商家可取消订单（资金同时原路退还）。</text>
+            <text class="intro-text">商家只向其发起拼团的城市发货，请确保您在首页的定位城市是您的收货城市。</text>
+            
+            <text class="intro-subtitle">在线下单</text>
+            <text class="intro-text">您只需在平台完成下单，然后静候商品被送达取货点即可</text>
+            
+            <text class="intro-subtitle">物流配送</text>
+            <text class="intro-text">商品送达时间，受路途远近、运输方式与天气影响。一般情况下，本地商家会于团购结束的次日下午16:00前将商品配送到您指定的取货点</text>
+            
+            <text class="intro-subtitle">门店自提</text>
+            <text class="intro-text">您需要到您指定的取货点提货（不同的取货点门店提货时间可能略有差异，详见社区门店通知）</text>
+            
+            <text class="intro-subtitle">售后无忧</text>
+            <text class="intro-text">如果您购买的商品有任何问题，您可以在平台申请售后服务，平台将协助您与卖家协商处理，让您售后无忧</text>
+        </view>
+    </view>
+    
+    <!-- 地区限制提示 -->
+    <view class="area-restriction">
+        <text>本商品仅限</text>
+        <text class="area-name">{{productInfo.A_text}}</text>
+        <text>的团友参与拼团</text>
+    </view>
+</view>
+<!-- 自定义分享面板模态框 -->
+<view class="custom-share-panel" wx:if="{{showSharePanel}}">
+    <view class="share-mask" bindtap="hideSharePanel"></view>
+    <view class="share-content">
+        <view class="share-title">分享商品</view>
+        <view class="share-options">
+            
+            <view class="share-option">  
+                <button open-type="share" class="hidden-share-button" bindtap="hideSharePanel"></button>
+                <view class="share-friend">    
+                    <image src="/images/weixin.png" mode="widthFix" style="width:100%"></image>
+                </view>
+                <text>发送给朋友</text>
+            </view>
+            <view class="share-option" bindtap="createSharePoster">
+                <view class="share-timeline"><image src="/images/pengyouquan.png" mode="widthFix" style="width:100%"></image></view>
+                <text>分享到朋友圈</text>
+            </view>
+        </view>
+        <button class="share-cancel" bindtap="hideSharePanel">取消</button>
+    </view>
+</view>
+<canvas 
+    canvas-id="shareCanvas" 
+    style="position:fixed;left:100%;width:750rpx;height:1200rpx;">
+</canvas>
+<!-- 海报预览弹窗 -->
+<!-- 生成海报的提示模态框 -->
+<view class="poster-modal" wx:if="{{showPosterModal}}">
+    <view class="modal-mask"></view>
+    <view class="modal-content">
+        <view class="modal-title">分享海报已生成</view>
+        <view class="modal-body">
+            <image src="{{posterPath}}" mode="widthFix" class="poster-image"></image>
+            <view class="modal-tips">海报已保存到相册，快去分享到朋友圈吧！</view>
+        </view>
+        <view class="modal-footer">
+            <button class="modal-btn" bindtap="closePosterModal">我知道了</button>
+        </view>
+    </view>
+</view>
+<!-- 底部操作栏 -->
+<view class="bottom-toolbar">
+    <view class="toolbar-left">
+        <view class="home-btn" bindtap="goToHome">
+            <image src="/images/home.png" class="home-icon"></image>
+            <text>进入首页</text>
+        </view>
+        <view class="cart-btn" bindtap="goToCart">
+            <image src="/images/cart.png" class="cart-icon"></image>
+            <text>打开购物车</text>
+            <view wx:if="{{cartCount > 0}}" class="cart-badge">{{cartCount}}</view>
+        </view>
+    </view>
+    
+    <view class="toolbar-right">
+        <view class="add-cart-btn" bindtap="addProductToCart">
+            加入购物车<text wx:if="{{currentCount > 0}}">({{currentCount}})</text>
+        </view>
+    </view>
+</view>

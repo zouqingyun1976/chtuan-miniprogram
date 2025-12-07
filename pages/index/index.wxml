@@ -1,0 +1,250 @@
+<!--index.wxml-->
+<view class='container'>
+	<view class='topBar'>
+		<view class='topBar_red_container'>	
+			<view class='searchContainer'>
+				<picker mode="selector" range="{{searchTypes}}" value="{{searchTypeIndex}}" bindchange="onSearchTypeChange">      
+					<view class="picker-view-1">
+						{{searchTypes[searchTypeIndex]}} ▼
+					</view>
+				</picker>
+				<input placeholder="请输入关键词" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="onSearch"/>
+				<view wx:if="{{searchKeyword}}" class="clear-btn" bindtap="clearSearch">
+					×
+				</view>
+				<view class="searchButton" bindtap="onSearch">搜索</view>
+			</view>
+			<view  class='localContainer'>
+				<label id='lacationLabel'><view class='userLocation' bindtap="showCitySelector">关注 >  <text class="city-name">{{currentCity}}</text></view></label>	
+			</view>
+		</view>
+		<view wx:if="{{showFullMenu}}" class="full-menu-overlay {{menuAnimating ? 'expanding' : 'collapsing'}}">
+			<view class="full-menu-title">
+				<text>全部分类</text><image src="/images/close.png" class="closeContainer" bindtap="hideFullMenu"></image>
+			</view>
+			<view class="full-menu-items">
+				<view class="full-menu-item" wx:for="{{menuItems}}" wx:key="id" bindtap="onFullMenuTap" data-id="{{item.id}}">
+					<view class="full-menu-itemContainer">
+						<view class="full-menu-icon-container">
+							<image class="full-menu-icon" src="{{item.image}}" mode="aspectFit"></image>
+						</view>
+						<text class="full-menu-name {{activeMenuId === item.id ? 'active' : ''}}">{{item.name}}</text>
+					</view>
+				</view>
+			</view>
+		</view>
+		<view class='topBar_menus_container'>
+			<view class='menuContainer'>
+				<!-- 一级菜单列表 -->
+				<scroll-view 
+					scroll-x="true"  
+					show-scrollbar="{{false}}" 
+					class="menu-scroll" 
+					enable-flex 
+					scroll-left="{{menuScrollLeft}}"
+					scroll-with-animation="{{true}}"
+					id="menu-scroll"
+				>
+					<view 
+						wx:for="{{menuItems}}" 
+						wx:key="id"  
+						class="menu-item" 
+						bindtap="onMenuTap" 
+						data-id="{{item.id}}"
+						id="menu-item-{{item.id}}"
+					>
+						<text  class="menu-name {{activeMenuId === item.id ? 'active' : ''}}">{{item.name}}</text>
+					</view>
+				</scroll-view>
+				<view class='menu_iconDIV' bindtap="onMenuIconTap">
+					<image src="/images/all.png" style='height:50rpx;'></image>
+				</view>
+			</view>
+			<view wx:if="{{subMenuItems.length > 0}}"  class='subMenu_contianer'> <!-- 二级菜单容器 -->
+				<view  wx:if="{{isFullSubMenu}}" class="submenu-full-container">
+					<view class="submenu-full">
+						<view class="submenu-full-item-container">									
+							<view 
+								wx:for="{{subMenuItems}}" 
+								wx:key="id" 
+								class="submenu-item"
+								data-id="{{item.id}}"
+								bindtap="onSubMenuTap"
+							>
+								<text class="submenu-name {{activeSubMenuId === item.id ? 'active' : ''}}">{{item.name}}</text>
+							</view>	
+							<view>
+								<view bindtap="offFullSubMenuTap" class="submenu-shouqi"><text>收起</text><image src="/images/arrowUp.png" class="subMenuUpIcon"></image></view>
+							</view>
+						</view>	
+					</view>
+				</view>
+				<view wx:else class="submenu-scroll-container">
+					<scroll-view  
+						class="submenu-scroll" 
+						scroll-x="true" 
+						show-scrollbar="{{false}}" 
+						enable-flex
+						scroll-left="{{subMenuScrollLeft}}"
+						scroll-with-animation="true"
+						scroll-into-view="{{subMenuScrollIntoView}}"
+						id="submenu-scroll"						
+					>
+						<view class="submenu-scroll-item-container">									
+							<view 
+								wx:for="{{subMenuItems}}" 
+								wx:key="id" 
+								class="submenu-item"
+								data-id="{{item.id}}"
+								bindtap="onSubMenuTap"
+								id="submenu-scroll-item-{{item.id}}"
+							>
+								<text class="submenu-scroll-name {{activeSubMenuId === item.id ? 'active' : ''}}">{{item.name}}</text>
+							</view>	
+						</view>	
+					</scroll-view>
+					<image src="/images/arrowDown.png" class="subMenuIcon" bindtap="onFullSubMenuTap"></image>
+				</view>
+			</view>
+		</view>
+		<!-- 城市选择器 - 使用 picker 组件 -->
+		<view wx:if="{{showCitySelector}}" class="city-selector-overlay {{citySelectorAnimating ? 'expanding' : 'collapsing'}}">
+			<view class="city-selector-container">
+				<view class="city-selector-header">
+					<text>设置关注城市</text>
+					<image src="/images/close.png" class="close-icon" bindtap="hideCitySelector"></image>
+				</view>
+				
+				<!-- 当前定位城市 -->
+				<view class="current-location-section">
+					<view class="section-title">当前关注城市</view>
+					<!-- <view class="location-city" bindtap="selectCurrentCity"> -->
+					<view class="location-city" bindtap="autoSetCityByLocation">
+						<text>{{currentCity}}</text>
+						<text class="location-tag">定位</text>
+					</view>
+				</view>
+				
+				<!-- 三级联动选择器 -->
+				<view class="city-picker-section">
+					<view class="section-title">选择关注城市</view>
+					
+					<!-- 省份选择器 -->
+					<view class="picker-group">
+						<text class="picker-label">省份</text>
+						<picker 
+							range="{{provinces}}" 
+							range-key="name" 
+							value="{{provinceIndex}}" 
+							bindchange="onProvinceChange"
+							class="city-picker"
+						>
+							<view class="picker-view">
+								{{provinces[provinceIndex] ? provinces[provinceIndex].name : '请选择省份'}}
+							</view>
+						</picker>
+					</view>
+					
+					<!-- 城市选择器 -->
+					<view class="picker-group" wx:if="{{cities.length > 0}}">
+						<text class="picker-label">城市</text>
+						<picker 
+							range="{{cities}}" 
+							range-key="name" 
+							value="{{cityIndex}}" 
+							bindchange="onCityChange"
+							class="city-picker"
+						>
+							<view class="picker-view">
+								{{cities[cityIndex] ? cities[cityIndex].name : '请选择城市'}}
+							</view>
+						</picker>
+					</view>
+					
+					<!-- 区县选择器 -->
+					<view class="picker-group" wx:if="{{districts.length > 0}}">
+						<text class="picker-label">区县</text>
+						<picker 
+							range="{{districts}}" 
+							range-key="name" 
+							value="{{districtIndex}}" 
+							bindchange="onDistrictChange"
+							class="city-picker"
+						>
+							<view class="picker-view">
+								{{districts[districtIndex] ? districts[districtIndex].name : '请选择区县'}}
+							</view>
+						</picker>
+					</view>
+					
+					<!-- 显示当前选择 -->
+					<view class="selected-city-display" wx:if="{{selectedProvinceName}}">
+						<text class="selected-label">已选择:</text>
+						<text class="selected-city">{{selectedProvinceName}} {{selectedCityName}} {{selectedDistrictName}}</text>
+					</view>
+					
+					<!-- 确认按钮 -->
+					<view class="confirm-button-container">
+						<button class="confirm-button" bindtap="confirmCitySelection" disabled="{{!selectedProvinceName}}">
+							确认选择
+						</button>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view> <!-- topBar 结束 -->	
+		
+	<view class='commodityContainer'>
+		<view wx:for="{{commodityList}}" wx:key="id" class="commodityItem"  bindtap="onProductTap" data-id="{{item.id}}">
+			<!-- 左侧商品图片区域 -->
+			<view class="commodityLeft">
+				<image src="{{'https://www.chtuan.com/includes/' + item.image + '_0.png'}}" mode="aspectFill" class="commodityImage"></image>
+				<view class="countdown">距结束：{{item.countdown}}  <text class="countdown-2">{{countdown2}}</text></view>
+				<button open-type="share" catchtap="onShareProduct"  class="share-btn"  data-item="{{item}}">
+					<view class="share-btn-inner">
+						<image src="/images/share-icon.png" class="share-icon"></image>
+					</view>
+				</button>
+			</view>
+
+			<!-- 右侧商品信息区域 -->
+			<view class="commodityRight">
+				<view class="commodityName">{{item.name}}</view>
+				<view class="commoditySpec">规格: {{item.spec}}</view>
+				<view class="groupNum">已团{{item.thisSaled}}件（{{item.groupNum}}件成团）</view>
+				<view class="totalSales">已售{{item.totalSales}}件</view>
+				<view class="deliveryTime">预计{{item.deliveryTime}}到货</view>
+	
+				<!-- 价格和购物车区域 -->
+				<view class="priceSection">
+					<view class="price">¥{{item.price}}</view>
+					
+					<!-- 未加入购物车时显示加入按钮 -->
+					<view wx:if="{{item.count === 0}}" class="addCartBtn" catchtap="addToCart" data-id="{{item.id}}">
+					加入购物车
+					</view>
+					
+					<!-- 已加入购物车时显示数量控制器 -->
+					<view wx:else class="quantityControl">
+						<view class="quantityBtn minus" catchtap="decreaseQuantity" data-id="{{item.id}}">-</view>
+						<view class="quantityNum">{{item.count}}</view>
+						<view class="quantityBtn plus" catchtap="increaseQuantity" data-id="{{item.id}}">+</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		
+		<!-- 加载状态 -->
+		<view wx:if="{{loading}}" class="loading">正在加载商品数据...</view>
+		
+		<!-- 空状态 -->
+		<view wx:if="{{!loading && commodityList.length === 0}}" class="empty">暂无商品数据</view>	
+	</view>
+        
+	<view class='menuDiv_spread' style='display: none'>
+		<view class='menuTitle'><span>全部分类</span><span class='cross' id='menuDiv_spread_close'></span></view>
+		<view class='menuContainer'>
+			
+		</view>
+	</view>
+</view>

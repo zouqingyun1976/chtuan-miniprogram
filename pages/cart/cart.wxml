@@ -1,0 +1,219 @@
+<!-- 购物车页面 -->
+<view class="cart-page">
+    <view class="cart-header">
+        <!-- 顶部导航 -->
+        <view class="cart-header-title">购物车</view>
+
+        <!-- 取件人信息 -->
+        <view class="picker-section">
+            <view class="picker-item">
+                <image class="icon" src="/images/picker.png"></image>
+                <view class="picker-info">
+                    <text class="picker-text">取件人：{{currentPicker.name}} {{currentPicker.mobile}}</text>
+                    
+                        <image class="action-icon-padding-left" bindtap="showSwitchPicker" src="/images/switch.png"></image>
+                    
+                </view>
+                
+                <view class="picker-action" bindtap="showAddPicker">
+                    <image class="action-icon" src="/images/added.png"></image>
+                </view>
+            </view>
+
+            <view class="picker-item">
+                <image class="icon" src="/images/pickStore.png"></image>
+                <view class="picker-info">
+                    <text class="picker-text">自提点：{{currentPicker.region[2]}} > {{currentPicker.site}}</text>
+                    <text class="picker-address">{{currentPicker.add}}</text>
+                </view>
+                <view class="picker-action" bindtap="showEditPicker">
+                    <image class="action-icon" src="/images/edit.png"></image>
+                </view>
+            </view>
+        </view>
+    </view>
+    <!-- 购物车商品列表 -->
+    <scroll-view class="cart-items" scroll-y>
+        <view class="cart-item" wx:for="{{cartItems}}" wx:key="id">
+            <view class="item-left">
+                <view 
+                    class="custom-checkbox {{item.checked ? 'checked' : ''}}" 
+                    bindtap="toggleItemCheck" 
+                    data-id="{{item.id}}"
+                >
+                    <text class="checkmark" wx:if="{{item.checked}}">✓</text>
+                </view>
+            </view>
+            <image class="item-image" src="{{item.image}}" mode="aspectFill"></image>
+            <view class="item-info">
+                <view class="item-name">{{item.name}}</view>
+                <view class="item-spec">拼团结束：{{item.endTime}}</view>
+                <view class="item-spec">规格：{{item.spec}}</view>
+                
+                <view class="item-price">¥{{item.price}}</view>
+            </view>
+            <view class="item-quantity">
+                <view class="quantity-btn minus" bindtap="decreaseQuantity" data-productId="{{item.productId}}">-</view>
+                <view class="quantity-num">{{item.quantity}}</view>
+                <view class="quantity-btn plus" bindtap="increaseQuantity" data-productId="{{item.productId}}">+</view>
+            </view>
+        </view>
+      
+        <view wx:if="{{cartItems.length === 0}}" class="empty-cart">
+            <image class="empty-icon" src="/images/empty-cart.png"></image>
+            <view class="empty-text">购物车空空如也，去
+                <navigator url="/pages/index/index" open-type="switchTab" class="link">选一件</navigator>
+            吧！</view>
+        </view>
+    </scroll-view>
+
+    <!-- 底部支付栏 -->
+    <view class="cart-footer">
+        <view class="footer-checkbox"> 
+            <label class="check-all-text"  bindtap="toggleAllCheck">
+                <view class="custom-checkbox {{isAllChecked ? 'checked' : ''}}">
+                    <text class="checkmark" wx:if="{{isAllChecked}}">✓</text>
+                </view>
+                全选  
+            </label>
+        </view>
+        <view class="footer-total">
+            <text class="total-text">合计：¥{{totalAmount}}</text>
+            <view class="pay-btn {{checkedCount > 0 ? 'active' : ''}}" bindtap="handlePay">
+                立即支付 ({{checkedCount}})
+            </view>
+        </view>
+    </view>
+
+    <!-- 添加取件人弹窗 -->
+    <view class="modal {{showAddPicker ? 'show' : ''}}">
+        <view class="modal-mask" bindtap="hideAddPicker"></view>
+        <view class="modal-content">
+            <view class="modal-header">
+                <text class="modal-title">添加取件人</text>
+                <view class="modal-close" bindtap="hideAddPicker">×</view>
+            </view>
+            
+            <form class="form" bindsubmit="submitAddPicker">
+                <view class="form-item">
+                    <view class="form-label">选择地区</view>
+                    <picker mode="region" bindchange="onRegionChange" value="{{region}}">
+                    <view class="picker-value">{{region[0]}} {{region[1]}} {{region[2]}}</view>
+                    </picker>
+                </view>
+            
+                <view class="form-item">
+                    <view class="form-label">街道</view>
+                    <picker range="{{streets}}" bindchange="onStreetChange" value="{{streetIndex}}" range-key="name" disabled="{{!streets.length}}">
+                    <view class="picker-value">{{streets[streetIndex] ? streets[streetIndex].name : '该区县下暂无街道，请联系管理员添加'}}</view>
+                    </picker>
+                </view>
+            
+                <view class="form-item">
+                    <view class="form-label">自取点</view>
+                    <picker range="{{pickupSites}}" bindchange="onSiteChange" value="{{siteIndex}}" range-key="name" disabled="{{!pickupSites.length}}">
+                    <view class="picker-value">{{pickupSites[siteIndex]  ? pickupSites[siteIndex].name : '该街道下暂无自取点，请联系管理员添加'}}</view>
+                    </picker>
+                </view>
+
+                <view class="form-item">
+                    <view class="form-label">具体地址</view>
+                    <input class="form-input" type="text" value="{{pickupSites[siteIndex].address}}" disabled />
+                </view>
+            
+                <view class="form-item">
+                    <view class="form-label">取件人</view>
+                    <input class="form-input" type="text" placeholder="请输入取件人" value="{{newPicker.name}}" focus="{{focusOnName}}" bindinput="onNameInput" />
+                </view>
+            
+                <view class="form-item">
+                    <view class="form-label">手机号</view>
+                    <input class="form-input" type="number" placeholder="请输入手机号" value="{{newPicker.mobile}}" focus="{{focusOnMobile}}" bindinput="onMobileInput" maxlength="11" />
+                </view>
+            
+                <button class="form-submit" formType="submit">添加</button>
+            </form>
+        </view>
+    </view>
+
+    <!-- 修改取件人信息弹窗 -->
+    <view class="modal {{showEditPicker ? 'show' : ''}}">
+        <view class="modal-mask" bindtap="hideEditPicker"></view>
+        <view class="modal-content">
+            <view class="modal-header">
+                <text class="modal-title">修改取件人信息</text>
+                <view class="modal-close" bindtap="hideEditPicker">×</view>
+            </view>
+          
+            <form class="form" bindsubmit="submitEditPicker">
+                <view class="form-item">
+                    <view class="form-label">省/市/区</view>
+                    <view class="form-input-wrapper" bindtap="showEditPickerTip">
+                        <input class="form-input" value="{{currentPicker.region}}" disabled />
+                    </view>
+                </view>
+                            
+                <view class="form-item">
+                    <view class="form-label">自取点</view>
+                    <view class="form-input-wrapper" bindtap="showEditPickerTip">
+                        <input class="form-input" value="{{currentPicker.site}}" disabled />
+                    </view>
+                </view>
+              
+                <view class="form-item">
+                    <view class="form-label">取件人</view>
+                    <input class="form-input" type="text" placeholder="请输入取件人" value="{{currentPicker.name}}" bindinput="onEditNameInput" />
+                </view>
+              
+                <view class="form-item">
+                  <view class="form-label">手机号</view>
+                  <input class="form-input" type="number" placeholder="请输入手机号" value="{{currentPicker.mobile}}" bindinput="onEditMobileInput" maxlength="11" />
+                </view>
+              
+                <button class="form-submit" formType="submit">修改</button>
+            </form>
+        </view>
+    </view>
+
+    <!-- 切换取件人弹窗 -->
+    <view class="modal {{showSwitchPicker ? 'show' : ''}}">
+        <view class="modal-mask" bindtap="hideSwitchPicker"></view>
+        <view class="modal-content switch-picker-content">
+            <view class="modal-header">
+                <text class="modal-title">切换取件人</text>
+                <view class="modal-close" bindtap="hideSwitchPicker">×</view>
+            </view>
+          
+            <scroll-view class="picker-list" scroll-y>
+                <view class="picker-option {{currentPicker.add_id === picker.add_id ? 'selected' : ''}}" 
+                    wx:for="{{pickerList}}" 
+                    wx:for-item="picker"
+                    wx:key="add_id" 
+                    bindtap="selectPicker" 
+                    data-id="{{picker.add_id}}"
+                >
+                    <view class="item-left">
+                        <view 
+                            class="custom-checkbox {{currentPicker.add_id === picker.add_id ? 'checked' : ''}}" 
+                        >
+                            <text class="checkmark" wx:if="{{currentPicker.add_id === picker.add_id}}">✓</text>
+                        </view>
+                    </view>
+                    <view class="picker-option-content">
+                        <view class="picker-option-info">
+                            <text class="picker-option-name">{{picker.name}}</text>
+                            <text class="picker-option-mobile" wx:if="{{picker.mobile}}">{{picker.mobile}}</text>
+                        </view>
+                        <view class="picker-option-site">
+                            {{picker.region[2]}} > {{picker.site}} 
+                        </view>
+                    </view>
+                </view>
+            </scroll-view>
+          
+            <view class="switch-confirm">
+                <button class="confirm-btn" bindtap="confirmSwitchPicker">确定</button>
+            </view>
+        </view>
+    </view>
+</view>

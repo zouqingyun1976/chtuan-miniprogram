@@ -1,0 +1,10 @@
+# 微信小程序忽略文件
+project.config.json
+project.private.config.json
+unpackage/
+node_modules/
+dist/
+*.log
+.DS_Store
+*.swp
+*.swo

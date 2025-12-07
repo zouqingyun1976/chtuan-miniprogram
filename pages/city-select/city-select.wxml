@@ -1,0 +1,58 @@
+<!-- city-select.wxml -->
+<view class="container">
+  <view class="header">
+    <text class="title">选择关注城市</text>
+  </view>
+  
+  <view class="picker-group">
+    <view class="picker-item">
+      <text class="label">省份</text>
+      <picker 
+        range="{{provinces}}" 
+        range-key="name" 
+        value="{{provinceIndex}}" 
+        bindchange="onProvinceChange"
+      >
+        <view class="picker-value">{{provinces[provinceIndex].name}}</view>
+      </picker>
+    </view>
+    
+    <view class="picker-item">
+      <text class="label">城市</text>
+      <picker 
+        range="{{cities}}" 
+        range-key="name" 
+        value="{{cityIndex}}" 
+        bindchange="onCityChange"
+        disabled="{{!cities.length}}"
+      >
+        <view class="picker-value {{!cities.length ? 'disabled' : ''}}">
+          {{cities.length ? cities[cityIndex].name : '请先选择省份'}}
+        </view>
+      </picker>
+    </view>
+    
+    <view class="picker-item">
+      <text class="label">区县</text>
+      <picker 
+        range="{{districts}}" 
+        range-key="name" 
+        value="{{districtIndex}}" 
+        bindchange="onDistrictChange"
+        disabled="{{!districts.length}}"
+      >
+        <view class="picker-value {{!districts.length ? 'disabled' : ''}}">
+          {{districts.length ? districts[districtIndex].name : '请先选择城市'}}
+        </view>
+      </picker>
+    </view>
+  </view>
+  
+  <view class="selected-city">
+    <text>已选择：{{selectedProvince}} {{selectedCity}} {{selectedDistrict}}</text>
+  </view>
+  
+  <button class="confirm-btn" bindtap="onConfirm" disabled="{{!selectedDistrict}}">
+    确认设置
+  </button>
+</view>
